@@ -2,6 +2,7 @@ import streamlit as st
 import requests
 import base64
 import io
+from gtts import gTTS
 st.set_page_config(page_title="A Talent Ai", page_icon="✨")
 st.title("✨ A Talent Ai - বাংলা AI")
 st.write("আসসালামু আলাইকুম আপু! লিখে, ছবি দিয়ে, বা ভয়েসে প্রশ্ন করেন।")
@@ -85,7 +86,7 @@ if st.button("উত্তর চাই"):
                                 st.audio(vr.content, format="audio/mp3")
                                 st.info("আপু, উপরে Play তে চাপ দিলেই কথা বলবে।")
                             else:
-                                st.warning("ElevenLabs হচ্ছে না, Google ভয়েস দিয়ে দিচ্ছি আপু...")
+                                
                                 raise Exception("eleven fail")
                         except:
                             tts = gTTS(text=ans, lang="bn")
@@ -96,4 +97,4 @@ if st.button("উত্তর চাই"):
                 else:
                     st.error("Google থেকে উত্তর আসে নাই, আবার চেষ্টা করেন আপু।")
             except Exception as e:
-                st.error(f"আসল সমস্যাটা হলো: {e}")
+                st.error("দুঃখিত! এই মুহূর্তে উত্তর তৈরি করা যাচ্ছে না। অনুগ্রহ করে আবার চেষ্টা করুন।")
