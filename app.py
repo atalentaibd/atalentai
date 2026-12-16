@@ -2,7 +2,6 @@ import streamlit as st
 import requests
 import base64
 import io
-from gtts import gTTS
 st.set_page_config(page_title="A Talent Ai", page_icon="✨")
 st.title("✨ A Talent Ai - বাংলা AI")
 st.write("আসসালামু আলাইকুম আপু! লিখে, ছবি দিয়ে, বা ভয়েসে প্রশ্ন করেন।")
