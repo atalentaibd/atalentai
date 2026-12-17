@@ -270,4 +270,206 @@ def ask_ai(question, image=None, audio=None):
             "text": "ছবিটি বিশ্লেষণ করে বুঝিয়ে বলুন।"
         })
 
-    elif
+    elif audio:
+
+        parts.append({
+            "text": "অডিওটি শুনে ব্যবহারকারীর প্রশ্নের উত্তর দিন।"
+        })
+
+    # CONVERSATION HISTORY
+
+    contents = []
+
+    for msg in st.session_state.messages:
+
+        role = (
+            "user"
+            if msg["role"] == "user"
+            else "model"
+        )
+
+        contents.append({
+            "role": role,
+            "parts": [
+                {"text": msg["content"]}
+            ]
+        })
+
+    contents.append({
+        "role": "user",
+        "parts": parts
+    })
+
+    response = requests.post(
+        url,
+        json={"contents": contents},
+        timeout=60
+    )
+
+    response.raise_for_status()
+
+    result = response.json()
+
+    if "candidates" not in result:
+        raise Exception("No AI response")
+
+    answer_parts = (
+        result["candidates"][0]["content"]["parts"]
+    )
+
+    answer = "".join(
+        p.get("text", "")
+        for p in answer_parts
+    )
+
+    if not answer:
+        raise Exception("Empty AI response")
+
+    return answer
+
+
+# =========================
+# MESSAGE INPUT
+# =========================
+
+st.markdown("---")
+
+col1, col2, col3, col4 = st.columns(
+    [1, 5, 1, 1]
+)
+
+# PLUS BUTTON
+
+with col1:
+
+    with st.popover("➕"):
+
+        image_file = st.file_uploader(
+            "ছবি নির্বাচন করুন",
+            type=["jpg", "jpeg", "png"],
+            key="chat_image"
+        )
+
+# MESSAGE BOX
+
+with col2:
+
+    question = st.text_input(
+        "Message",
+        placeholder="A Talent AI-কে মেসেজ করুন...",
+        label_visibility="collapsed",
+        key="user_message"
+    )
+
+# MICROPHONE
+
+with col3:
+
+    audio_data = mic_recorder(
+        start_prompt="🎤",
+        stop_prompt="⏹️",
+        key="talent_voice",
+        format="wav"
+    )
+
+# SEND BUTTON
+
+with col4:
+
+    send_button = st.button("⬆️")
+
+
+# =========================
+# PROCESS MESSAGE
+# =========================
+
+new_audio = None
+
+if audio_data:
+
+    current_hash = hashlib.sha256(
+        audio_data["bytes"]
+    ).hexdigest()
+
+    if current_hash != st.session_state.audio_hash:
+
+        new_audio = audio_data
+
+        st.session_state.audio_hash = current_hash
+
+
+# =========================
+# SEND TO AI
+# =========================
+
+if send_button or new_audio:
+
+    if not question.strip() and not image_file and not new_audio:
+
+        st.warning("অনুগ্রহ করে একটি মেসেজ লিখুন।")
+
+    else:
+
+        user_text = question.strip()
+
+        display_text = (
+            user_text
+            if user_text
+            else "ছবি অথবা ভয়েস পাঠিয়েছেন।"
+        )
+
+        st.session_state.messages.append({
+            "role": "user",
+            "content": display_text
+        })
+
+        with st.chat_message("assistant"):
+
+            with st.spinner("A Talent AI ভাবছে..."):
+
+                try:
+
+                    answer = ask_ai(
+                        user_text,
+                        image_file,
+                        new_audio
+                    )
+
+                    st.markdown(answer)
+
+                    audio_output = None
+
+                    if voice_enabled:
+
+                        audio_output = generate_voice(
+                            answer
+                        )
+
+                        if audio_output:
+
+                            st.audio(
+                                audio_output,
+                                format="audio/mpeg"
+                            )
+
+                    st.session_state.messages.append({
+                        "role": "assistant",
+                        "content": answer,
+                        "audio": audio_output
+                    })
+
+                except Exception:
+
+                    error_text = (
+                        "দুঃখিত! এই মুহূর্তে উত্তর তৈরি করা যাচ্ছে না। "
+                        "অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।"
+                    )
+
+                    st.markdown(error_text)
+
+                    st.session_state.messages.append({
+                        "role": "assistant",
+                        "content": error_text
+                    })
+
+        st.rerun()
