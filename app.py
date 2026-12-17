@@ -145,6 +145,82 @@ for msg in st.session_state.messages:
                 format="audio/mpeg"
             )
 
+# =========================
+# AI IMAGE GENERATOR
+# =========================
+
+import base64
+from io import BytesIO
+
+st.markdown("## 🎨 ছবি তৈরি করুন")
+
+image_prompt = st.text_area(
+    "কী ধরনের ছবি তৈরি করতে চান লিখুন:",
+    placeholder="একটি বাস্তব মানুষের মতো সুন্দর ছবি তৈরি করো..."
+)
+
+if st.button("🖼️ ছবি তৈরি করুন"):
+
+    if not image_prompt.strip():
+        st.warning("আগে ছবির বর্ণনা লিখুন।")
+
+    else:
+        try:
+            image_url = (
+                "https://generativelanguage.googleapis.com/"
+                "v1beta/models/gemini-3.1-flash-image:generateContent?key="
+                + st.secrets["GEMINI_API_KEY"]
+            )
+
+            image_response = requests.post(
+                image_url,
+                json={
+                    "contents": [{
+                        "parts": [{
+                            "text": (
+                                "Generate a realistic high-quality image: "
+                                + image_prompt
+                            )
+                        }]
+                    }],
+                    "generationConfig": {
+                        "responseModalities": ["TEXT", "IMAGE"]
+                    }
+                },
+                timeout=180
+            )
+
+            image_response.raise_for_status()
+            image_result = image_response.json()
+
+            image_found = False
+
+            for part in image_result["candidates"][0]["content"]["parts"]:
+                if "inlineData" in part:
+                    image_bytes = base64.b64decode(
+                        part["inlineData"]["data"]
+                    )
+
+                    st.image(
+                        BytesIO(image_bytes),
+                        caption="আপনার তৈরি ছবি"
+                    )
+
+                    st.download_button(
+                        "📥 ছবি ডাউনলোড করুন",
+                        data=image_bytes,
+                        file_name="a_talent_ai_image.png",
+                        mime="image/png"
+                    )
+
+                    image_found = True
+
+            if not image_found:
+                st.warning("ছবি তৈরি হয়নি। আবার চেষ্টা করুন।")
+
+        except Exception as e:
+            st.error(f"ছবি তৈরি করতে সমস্যা হয়েছে: {e}")
+
 
 # =========================
 # VOICE GENERATOR
