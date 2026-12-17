@@ -9,9 +9,9 @@ img = st.file_uploader("📷 ছবি পাঠাতে চাইলে এখ
 if img:
     st.image(img, width=250)
 voice_msg = st.audio_input("🎤 ভয়েসে প্রশ্ন করতে চাইলে এখানে চাপ দেন")
-user_q = st.text_input("আপনার প্রশ্ন লিখেন 👇")
+user_q = st.chat_input("A Talent AI-কে মেসেজ করুন...")
 voice = st.checkbox("🔊 ভয়েসে শুনতে চাই", value=True)
-if st.button("উত্তর চাই"):
+if user_q:
     if not user_q and not voice_msg and not img:
         st.warning("আপু, আগে একটা প্রশ্ন লিখেন, ছবি বা ভয়েস দেন।")
     else:
