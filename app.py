@@ -1,4 +1,6 @@
 import streamlit as st
+st.markdown(<meta name="google-site-verification" content="DR5F5qy1YGI2PCPru9P7LqLbMVrq-UTbdNFKIEyacXk" />" />', unsafe_allow_html=True)
+
 import requests
 import base64
 import io
