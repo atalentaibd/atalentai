@@ -909,7 +909,7 @@ if st.session_state.active_tab == "Tools":
                     f"ছবি তৈরি করতে সমস্যা হয়েছে: {e}"
                 )
 
-    # GENERATED IMAGE CARD
+        # GENERATED IMAGE CARD
 
     if st.session_state.generated_image:
 
@@ -923,5 +923,7 @@ if st.session_state.active_tab == "Tools":
 
         image_bytes = st.session_state.generated_image
 
-        st.image
-            io.Byt
+        st.image(
+            io.BytesIO(image_bytes),
+            use_container_width=True
+        )
