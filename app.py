@@ -3,179 +3,925 @@ import requests
 import base64
 import io
 import hashlib
-from io import BytesIO
+import html
+import json
+
 from gtts import gTTS
 from streamlit_mic_recorder import mic_recorder
+import streamlit.components.v1 as components
 
-st.set_page_config(page_title="A Talent AI Bangladesh", page_icon="✨", layout="centered")
 
-# --- এই ছবির মতো ডিজাইন ---
+# =====================================================
+# PAGE SETTINGS
+# =====================================================
+
+st.set_page_config(
+    page_title="A Talent AI",
+    page_icon="✨",
+    layout="centered",
+    initial_sidebar_state="collapsed"
+)
+
+st.markdown(
+    '<meta name="google-site-verification" '
+    'content="DR5F5qy1YGI2PCPru9P7LqLbMVrq-UTbdNFKIEyacXk" />',
+    unsafe_allow_html=True
+)
+
+
+# =====================================================
+# PREMIUM DESIGN
+# =====================================================
+
 st.markdown("""
 <style>
-header, footer { visibility: hidden; }
-.stApp { background: #F6F3FF; }
-.block-container { max-width: 480px !important; padding: 0 12px 10px 12px !important; }
-.header-box { display:flex; align-items:center; justify-content:space-between; background:white; padding:14px 12px; border-radius:0 0 20px 20px; margin:0 -12px 12px -12px; box-shadow:0 2px 10px rgba(0,0,0,0.05); }
-.logo { font-size:32px; font-weight:900; color:#1A0A4A; line-height:1; }
-.logo span { color:#6C2BFF; }
-.logo small { display:block; font-size:13px; color:#6C2BFF; font-weight:700; }
-.ai-msg { background:white; padding:14px 16px; border-radius:18px 18px 18px 6px; margin:10px 30px 10px 0; box-shadow:0 3px 12px rgba(0,0,0,0.07); font-size:16px; line-height:1.6; color:#1A0A4A; }
-.user-msg { background:#5B21FF; color:white; padding:12px 16px; border-radius:18px 18px 6px 18px; margin:10px 0 10px 40px; text-align:left; font-size:16px; line-height:1.5; }
-.img-card { background:white; border-radius:18px; overflow:hidden; box-shadow:0 3px 12px rgba(0,0,0,0.08); margin:8px 30px 10px 0; }
-.img-card img { width:100%; }
-.img-footer { padding:10px 12px; display:flex; justify-content:space-between; align-items:center; }
-.chip { display:inline-block; background:white; border:1px solid #E5DDFF; color:#333; padding:7px 10px; border-radius:20px; font-size:12px; margin:4px 4px 4px 0; }
-div[data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; gap:6px !important; align-items:center !important; }
-div[data-testid="stHorizontalBlock"] > div { min-width:0 !important; }
-input { border-radius:25px !important; }
-.bottom-nav { display:flex; justify-content:space-around; background:white; padding:10px 0 6px 0; border-radius:18px 18px 0 0; margin:12px -12px -10px -12px; font-size:12px; color:#666; text-align:center; }
-.bottom-nav b { color:#5B21FF; display:block; font-size:18px; }
+
+/* MAIN BACKGROUND */
+
+.stApp {
+    background:
+        radial-gradient(circle at 5% 5%,
+        #eee7ff 0%, transparent 25%),
+        radial-gradient(circle at 95% 90%,
+        #eee5ff 0%, transparent 25%),
+        #faf9ff;
+    color: #17152c;
+}
+
+/* REMOVE DEFAULT HEADER */
+
+header {
+    visibility: hidden;
+    height: 0;
+}
+
+footer {
+    visibility: hidden;
+}
+
+/* MAIN CONTAINER */
+
+.block-container {
+    max-width: 760px;
+    padding-top: 0.8rem;
+    padding-bottom: 1rem;
+}
+
+/* HEADER */
+
+.main-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.96);
+    padding: 12px 15px;
+    border-radius: 22px;
+    border: 1px solid #eeeafa;
+    box-shadow: 0 4px 18px rgba(75,40,150,0.07);
+    margin-bottom: 20px;
+}
+
+.logo-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo-icon {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg,#7137ed,#4920bd);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.logo-title {
+    font-size: 21px;
+    font-weight: 800;
+    color: #17152c;
+    line-height: 1.2;
+}
+
+.logo-subtitle {
+    color: #7044ce;
+    font-size: 13px;
+}
+
+/* CHAT */
+
+[data-testid="stChatMessage"] {
+    border-radius: 20px;
+    padding: 13px;
+    margin-bottom: 13px;
+    border: 1px solid #eeeafa;
+    background: white;
+    box-shadow: 0 3px 12px rgba(60,40,100,0.04);
+}
+
+/* CHAT TEXT */
+
+[data-testid="stChatMessage"] p {
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+/* BUTTON DESIGN */
+
+.stButton > button {
+    border-radius: 15px;
+    border: 1px solid #e7defe;
+    background: white;
+    color: #6232c9;
+    font-weight: 600;
+    min-height: 40px;
+    transition: 0.2s;
+}
+
+.stButton > button:hover {
+    background: #eee7ff;
+    color: #5122bc;
+    border-color: #a98aee;
+}
+
+/* SEND BUTTON */
+
+.send-button .stButton > button {
+    background: linear-gradient(135deg,#7139ed,#5120c9);
+    color: white;
+    border-radius: 50%;
+    height: 48px;
+    width: 48px;
+    border: none;
+    font-size: 21px;
+}
+
+/* INPUT */
+
+.stTextInput input,
+.stTextArea textarea {
+    border-radius: 17px;
+    border: 1px solid #ded5f5;
+    background: white;
+    padding: 12px;
+}
+
+/* FILE UPLOADER */
+
+[data-testid="stFileUploader"] {
+    border-radius: 15px;
+}
+
+/* IMAGE CARD */
+
+.image-card {
+    background: white;
+    border: 1px solid #e9e2fa;
+    border-radius: 20px;
+    padding: 10px;
+    margin: 12px 0;
+    box-shadow: 0 4px 15px rgba(50,30,100,0.07);
+}
+
+.image-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #312052;
+    padding: 8px;
+}
+
+/* QUICK ACTION */
+
+.quick-title {
+    color: #55427c;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 18px;
+    margin-bottom: 8px;
+}
+
+/* NAVIGATION */
+
+.nav-divider {
+    border-top: 1px solid #eae4f7;
+    margin-top: 15px;
+    margin-bottom: 10px;
+}
+
+.nav-label {
+    font-size: 12px;
+    color: #625b70;
+    text-align: center;
+}
+
+/* SECTION TITLE */
+
+.section-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #30204e;
+    margin: 15px 0;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+
+    .block-container {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .logo-title {
+        font-size: 18px;
+    }
+
+    [data-testid="stChatMessage"] p {
+        font-size: 15px;
+    }
+
+}
+
 </style>
 """, unsafe_allow_html=True)
 
-SYSTEM_PROMPT = """তোমার নাম A Talent AI Bangladesh। তুমি একজন Advanced Professional AI Assistant। প্রধান ভাষা বাংলা। সবসময় আপনি বলে ভদ্রভাবে কথা বলবে। সঠিক, ছোট কিন্তু বুদ্ধিদীপ্ত উত্তর দেবে। ভুল তথ্য বানাবে না। কখনো নিজেকে ChatGPT বলবে না।"""
+
+# =====================================================
+# AI PERSONALITY
+# =====================================================
+
+SYSTEM_PROMPT = """
+তোমার নাম A Talent AI।
+
+তুমি একজন Advanced Professional AI Assistant।
+
+তোমার প্রধান ভাষা বাংলা।
+তুমি বাংলা ও ইংরেজি উভয় ভাষায় দক্ষ।
+
+তোমার আচরণ:
+
+১. সবসময় ভদ্র ও সম্মানজনকভাবে কথা বলবে।
+২. ব্যবহারকারীকে আপনি বলে সম্বোধন করবে।
+৩. মানুষের কথা মনোযোগ দিয়ে বুঝবে।
+৪. সঠিক ও বুদ্ধিদীপ্ত উত্তর দেবে।
+৫. অপ্রয়োজনীয় বড় উত্তর দেবে না।
+৬. প্রয়োজন হলে বিস্তারিত ব্যাখ্যা করবে।
+৭. ভুল তথ্য তৈরি করবে না।
+৮. কোনো উত্তর জানা না থাকলে তা স্বীকার করবে।
+৯. কখনো নিজেকে ChatGPT বলে পরিচয় দেবে না।
+
+যোগাযোগের নিয়ম:
+
+- সাধারণ কথায় বন্ধুত্বপূর্ণ হবে।
+- ব্যবসায়িক কথায় Professional হবে।
+- পড়াশোনায় শিক্ষকের মতো বুঝিয়ে বলবে।
+- প্রযুক্তিগত প্রশ্নে বিশেষজ্ঞের মতো সাহায্য করবে।
+- ব্যবহারকারীর ভাষা অনুযায়ী উত্তর দেবে।
+
+তোমার পরিচয় A Talent AI।
+তোমার লক্ষ্য মানুষের কাজে সাহায্য করা।
+"""
+
+
+# =====================================================
+# SESSION MANAGEMENT
+# =====================================================
 
 if "messages" not in st.session_state:
-    st.session_state.messages = [{"role":"ai","text":"আসসালামু আলাইকুম! 👋<br>আমি আপনার AI সহকারী।<br><span style='color:#666; font-size:14px'>আমি কিভাবে আপনাকে আজ সাহায্য করতে পারি?</span>"}]
+    st.session_state.messages = []
+
 if "audio_hash" not in st.session_state:
     st.session_state.audio_hash = None
-if "last_image" not in st.session_state:
-    st.session_state.last_image = None
 
-# --- উপরের হেডার - ছবির মতো ---
-st.markdown("""
-<div class="header-box">
-  <div style="display:flex; gap:8px; align-items:center;">
-    <div style="font-size:38px;">✨</div>
-    <div class="logo">A Talent <span>AI</span><small>Bangladesh ✦</small></div>
-  </div>
-  <div style="font-size:20px;">🔍 &nbsp; ☰</div>
-</div>
-""", unsafe_allow_html=True)
+if "active_tab" not in st.session_state:
+    st.session_state.active_tab = "Home"
 
-with st.sidebar:
-    st.title("⚙️ Settings")
-    voice_enabled = st.checkbox("🔊 ভয়েসে উত্তর শুনতে চাই", value=True)
-    if st.button("🗑️ নতুন কথোপকথন"):
-        st.session_state.messages = [{"role":"ai","text":"আসসালামু আলাইকুম! 👋<br>আমি আপনার AI সহকারী।"}]
-        st.session_state.last_image = None
-        st.rerun()
+if "voice_enabled" not in st.session_state:
+    st.session_state.voice_enabled = True
+
+if "feedback" not in st.session_state:
+    st.session_state.feedback = {}
+
+if "regenerate" not in st.session_state:
+    st.session_state.regenerate = False
+
+if "generated_image" not in st.session_state:
+    st.session_state.generated_image = None
+
+if "search_query" not in st.session_state:
+    st.session_state.search_query = ""
+
+
+# =====================================================
+# VOICE GENERATOR
+# =====================================================
 
 def generate_voice(text):
+
     try:
+
         ek = st.secrets["ELEVENLABS_API_KEY"].strip()
-        url = "https://api.elevenlabs.io/v1/text-to-speech/21m00Tcm4TlvDq8ikWAM"
-        headers = {"xi-api-key": ek, "Content-Type": "application/json"}
-        data = {"text": text, "model_id": "eleven_multilingual_v2"}
-        r = requests.post(url, json=data, headers=headers, timeout=60)
-        if r.status_code == 200: return r.content
-    except Exception: pass
+
+        url = (
+            "https://api.elevenlabs.io/v1/text-to-speech/"
+            "21m00Tcm4TlvDq8ikWAM"
+        )
+
+        headers = {
+            "xi-api-key": ek,
+            "Content-Type": "application/json"
+        }
+
+        data = {
+            "text": text,
+            "model_id": "eleven_multilingual_v2"
+        }
+
+        response = requests.post(
+            url,
+            json=data,
+            headers=headers,
+            timeout=60
+        )
+
+        if response.status_code == 200:
+            return response.content
+
+    except Exception:
+        pass
+
+    # GTTS BACKUP
+
     try:
-        tts = gTTS(text=text, lang="bn"); buf = io.BytesIO(); tts.write_to_fp(buf); return buf.getvalue()
-    except Exception: return None
 
-def ask_ai(question, image=None, audio=None):
+        tts = gTTS(
+            text=text,
+            lang="bn"
+        )
+
+        buffer = io.BytesIO()
+
+        tts.write_to_fp(buffer)
+
+        return buffer.getvalue()
+
+    except Exception:
+        return None
+
+
+# =====================================================
+# GEMINI AI
+# =====================================================
+
+def ask_ai(question, image=None, audio=None, history=None):
+
     key = st.secrets["GEMINI_API_KEY"].strip()
-    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + key
-    parts = [{"text": SYSTEM_PROMPT}]
+
+    url = (
+        "https://generativelanguage.googleapis.com/"
+        "v1beta/models/gemini-3.5-flash-lite:generateContent?key="
+        + key
+    )
+
+    parts = [
+        {"text": SYSTEM_PROMPT}
+    ]
+
+    # IMAGE
+
     if image:
-        b = base64.b64encode(image.getvalue()).decode()
-        parts.append({"inline_data": {"mime_type": image.type, "data": b}})
+
+        if isinstance(image, dict):
+            image_bytes = image["bytes"]
+            image_type = image["type"]
+        else:
+            image_bytes = image.getvalue()
+            image_type = image.type
+
+        image_base64 = base64.b64encode(
+            image_bytes
+        ).decode()
+
+        parts.append({
+            "inline_data": {
+                "mime_type": image_type,
+                "data": image_base64
+            }
+        })
+
+    # AUDIO
+
     if audio:
-        b = base64.b64encode(audio["bytes"]).decode()
-        parts.append({"inline_data": {"mime_type": audio.get("mime_type","audio/wav"), "data": b}})
-    if question: parts.append({"text": "ব্যবহারকারীর প্রশ্ন: " + question})
-    elif image: parts.append({"text": "ছবিটি বিশ্লেষণ করে বুঝিয়ে বলুন।"})
-    elif audio: parts.append({"text": "অডিওটি শুনে উত্তর দিন।"})
-    contents=[]
-    for m in st.session_state.messages:
-        role="user" if m["role"]=="user" else "model"
-        contents.append({"role":role,"parts":[{"text":m.get("text","")}]})
-    contents.append({"role":"user","parts":parts})
-    r=requests.post(url, json={"contents":contents}, timeout=60); r.raise_for_status()
-    res=r.json(); ans="".join(p.get("text","") for p in res["candidates"][0]["content"]["parts"])
-    return ans
 
-# --- চ্যাট বাবল - ছবির মতো ---
-for m in st.session_state.messages:
-    if m["role"]=="user":
-        st.markdown(f"<div class='user-msg'>{m['text']} ✓✓</div>", unsafe_allow_html=True)
-    else:
-        st.markdown(f"<div class='ai-msg'>{m['text']}</div>", unsafe_allow_html=True)
-        if m.get("audio"):
-            st.audio(m["audio"], format="audio/mpeg")
+        audio_bytes = audio["bytes"]
 
-# --- ছবি থাকলে কার্ড আকারে দেখানো - ছবির মতো ---
-if st.session_state.last_image:
-    st.markdown("<div class='img-card'>", unsafe_allow_html=True)
-    st.image(st.session_state.last_image, use_container_width=True)
-    st.markdown("<div class='img-footer'><div><b>ঢাকা, বাংলাদেশ</b><br><span style='font-size:12px;color:#888'>আপনার তৈরি ছবি</span></div><div>📥 ⬇️</div></div></div>", unsafe_allow_html=True)
-    st.download_button("📥 ছবি ডাউনলোড করুন", data=st.session_state.last_image, file_name="a_talent_ai.png", mime="image/png", use_container_width=True)
+        audio_base64 = base64.b64encode(
+            audio_bytes
+        ).decode()
 
-# --- দ্রুত বাটন - ছবির মতো ---
-st.markdown("<div><span class='chip'>💡 আইডিয়া দাও</span><span class='chip'>📝 লেখা লিখো</span><span class='chip'>🖼️ ছবি বানাও</span><span class='chip'>🎓 পড়াশোনায় সাহায্য করো</span></div>", unsafe_allow_html=True)
+        parts.append({
+            "inline_data": {
+                "mime_type": audio.get(
+                    "mime_type",
+                    "audio/wav"
+                ),
+                "data": audio_base64
+            }
+        })
 
-st.markdown("<div style='height:10px'></div>", unsafe_allow_html=True)
+    # QUESTION
 
-# --- নিচে এক লাইনে ইনপুট - ছবির মতো: + | লেখা | মাইক | পাঠানো ---
-c1, c2, c3, c4 = st.columns([0.7, 4, 0.7, 0.7])
-with c1:
-    with st.popover("＋"):
-        image_file = st.file_uploader("ছবি দিন", type=["jpg","jpeg","png"], key="chat_image")
-        img_prompt = st.text_area("ছবির বর্ণনা", placeholder="ঢাকার সুন্দর ছবি বানাও...", key="img_prompt_box")
-        make_img = st.button("🖼️ ছবি বানাও", use_container_width=True)
-with c2:
-    question = st.text_input("msg", placeholder="আপনার প্রশ্ন লিখুন...", label_visibility="collapsed", key="user_message")
-with c3:
-    audio_data = mic_recorder(start_prompt="🎤", stop_prompt="⏹️", key="talent_voice", format="wav")
-with c4:
-    send_button = st.button("➤")
+    if question:
 
-# --- ছবি বানানোর বাটন ---
-if 'make_img' in locals() and make_img and img_prompt:
-    with st.spinner("ছবি বানাচ্ছি..."):
-        try:
-            url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=" + st.secrets["GEMINI_API_KEY"]
-            resp = requests.post(url, json={"contents":[{"parts":[{"text":"Generate a realistic high-quality image: "+img_prompt}]}], "generationConfig":{"responseModalities":["TEXT","IMAGE"]}}, timeout=180)
-            resp.raise_for_status(); result = resp.json()
-            for part in result["candidates"][0]["content"]["parts"]:
-                if "inlineData" in part:
-                    b = base64.b64decode(part["inlineData"]["data"])
-                    st.session_state.last_image = b
-                    st.session_state.messages.append({"role":"ai","text":"অবশ্যই! আপনার জন্য ঢাকার একটি ছবি তৈরি করেছি।"})
-                    st.rerun()
-        except Exception as e:
-            st.error(f"ছবি হয়নি: {e}")
+        parts.append({
+            "text": "ব্যবহারকারীর প্রশ্ন: " + question
+        })
 
-# --- মেসেজ পাঠানো ---
-new_audio = None
-if audio_data:
-    h = hashlib.sha256(audio_data["bytes"]).hexdigest()
-    if h != st.session_state.audio_hash:
-        new_audio = audio_data; st.session_state.audio_hash = h
+    elif image:
 
-if send_button or new_audio:
-    user_text = (question or "").strip()
-    if not user_text and not image_file and not new_audio:
-        st.warning("আগে মেসেজ লিখুন।")
-    else:
-        display = user_text if user_text else "ছবি / ভয়েস পাঠিয়েছেন।"
-        st.session_state.messages.append({"role":"user","text":display})
-        with st.spinner("A Talent AI ভাবছে..."):
-            try:
-                answer = ask_ai(user_text, image_file, new_audio)
-                audio_out = None
-                if voice_enabled:
-                    audio_out = generate_voice(answer)
-                st.session_state.messages.append({"role":"assistant","text":answer,"audio":audio_out})
-            except Exception:
-                st.session_state.messages.append({"role":"assistant","text":"দুঃখিত! এই মুহূর্তে উত্তর দেওয়া যাচ্ছে না। আবার চেষ্টা করুন।"})
+        parts.append({
+            "text": "ছবিটি বিশ্লেষণ করে বুঝিয়ে বলুন।"
+        })
+
+    elif audio:
+
+        parts.append({
+            "text": "অডিওটি শুনে ব্যবহারকারীর প্রশ্নের উত্তর দিন।"
+        })
+
+    # HISTORY
+
+    if history is None:
+        history = st.session_state.messages
+
+    contents = []
+
+    for msg in history:
+
+        role = (
+            "user"
+            if msg["role"] == "user"
+            else "model"
+        )
+
+        contents.append({
+            "role": role,
+            "parts": [
+                {"text": msg["content"]}
+            ]
+        })
+
+    contents.append({
+        "role": "user",
+        "parts": parts
+    })
+
+    response = requests.post(
+        url,
+        json={"contents": contents},
+        timeout=60
+    )
+
+    response.raise_for_status()
+
+    result = response.json()
+
+    if "candidates" not in result:
+        raise Exception("No AI response")
+
+    answer_parts = (
+        result["candidates"][0]["content"]["parts"]
+    )
+
+    answer = "".join(
+        p.get("text", "")
+        for p in answer_parts
+    )
+
+    if not answer:
+        raise Exception("Empty AI response")
+
+    return answer
+
+
+# =====================================================
+# COPY FUNCTION
+# =====================================================
+
+def copy_text(text):
+
+    safe_text = json.dumps(text, ensure_ascii=False)
+
+    components.html(
+        f"""
+        <script>
+        navigator.clipboard.writeText({safe_text});
+        </script>
+        """,
+        height=0
+    )
+
+
+# =====================================================
+# SIDEBAR MENU
+# =====================================================
+
+with st.sidebar:
+
+    st.markdown("## ✨ A Talent AI")
+
+    st.markdown("---")
+
+    st.session_state.voice_enabled = st.checkbox(
+        "🔊 ভয়েসে উত্তর শুনতে চাই",
+        value=st.session_state.voice_enabled
+    )
+
+    st.markdown("---")
+
+    if st.button(
+        "🗑️ নতুন কথোপকথন",
+        use_container_width=True
+    ):
+
+        st.session_state.messages = []
+
+        st.session_state.audio_hash = None
+
+        st.session_state.feedback = {}
+
         st.rerun()
 
-# --- নিচে নেভিগেশন - ছবির মতো ---
-st.markdown("""
-<div class="bottom-nav">
-  <div><b>🏠</b>হোম</div><div>💬<br>চ্যাট</div><div>⊞<br>টুলস</div><div>👤<br>প্রোফাইল</div>
-</div>
-""", unsafe_allow_html=True)
-st.markdown("<p style='text-align:center;font-size:11px;color:#999'>Made with ❤️ in Bangladesh</p>", unsafe_allow_html=True)
+    st.markdown("---")
+
+    st.caption("A Talent AI - Your Smart Assistant")
+
+
+# =====================================================
+# HEADER
+# =====================================================
+
+header_left, header_search, header_menu = st.columns(
+    [6, 1, 1]
+)
+
+with header_left:
+
+    st.markdown("""
+    <div class="main-header">
+        <div class="logo-area">
+            <div class="logo-icon">A✦</div>
+            <div>
+                <div class="logo-title">A Talent AI</div>
+                <div class="logo-subtitle">Bangladesh ✦</div>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+
+with header_search:
+
+    with st.popover("🔍"):
+
+        st.session_state.search_query = st.text_input(
+            "চ্যাট খুঁজুন",
+            value=st.session_state.search_query
+        )
+
+
+with header_menu:
+
+    with st.popover("☰"):
+
+        st.markdown("### Menu")
+
+        if st.button("🏠 Home"):
+            st.session_state.active_tab = "Home"
+            st.rerun()
+
+        if st.button("💬 Chat"):
+            st.session_state.active_tab = "Chat"
+            st.rerun()
+
+        if st.button("▦ Tools"):
+            st.session_state.active_tab = "Tools"
+            st.rerun()
+
+        if st.button("👤 Profile"):
+            st.session_state.active_tab = "Profile"
+            st.rerun()
+
+
+# =====================================================
+# REGENERATE LAST ANSWER
+# =====================================================
+
+if st.session_state.regenerate:
+
+    st.session_state.regenerate = False
+
+    if len(st.session_state.messages) >= 2:
+
+        last_user = st.session_state.messages[-2]
+        last_assistant = st.session_state.messages[-1]
+
+        if (
+            last_user["role"] == "user"
+            and last_assistant["role"] == "assistant"
+        ):
+
+            question = last_user["content"]
+
+            history = st.session_state.messages[:-2]
+
+            image_data = last_user.get("image")
+            audio_data = last_user.get("audio")
+
+            try:
+
+                with st.spinner("নতুন উত্তর তৈরি হচ্ছে..."):
+
+                    answer = ask_ai(
+                        question,
+                        image=image_data,
+                        audio=audio_data,
+                        history=history
+                    )
+
+                    audio_output = None
+
+                    if st.session_state.voice_enabled:
+                        audio_output = generate_voice(answer)
+
+                    st.session_state.messages[-1] = {
+                        "role": "assistant",
+                        "content": answer,
+                        "audio": audio_output
+                    }
+
+            except Exception:
+                st.error("আবার উত্তর তৈরি করা সম্ভব হয়নি।")
+
+
+# =====================================================
+# HOME / CHAT
+# =====================================================
+
+if st.session_state.active_tab in ["Home", "Chat"]:
+
+    # WELCOME
+
+    if not st.session_state.messages:
+
+        st.markdown("""
+        <div style="
+            background:white;
+            padding:22px;
+            border-radius:22px;
+            border:1px solid #eee7fa;
+            box-shadow:0 4px 15px rgba(60,30,100,.05);
+            margin-bottom:20px;
+        ">
+
+        <div style="font-size:25px;font-weight:800;color:#30204e;">
+        আসসালামু আলাইকুম! 👋
+        </div>
+
+        <div style="font-size:18px;color:#41355b;margin-top:8px;">
+        আমি আপনার AI সহকারী।
+        </div>
+
+        <div style="color:#777;margin-top:10px;">
+        আমি কীভাবে আপনাকে আজ সাহায্য করতে পারি?
+        </div>
+
+        </div>
+        """, unsafe_allow_html=True)
+
+    # SEARCH
+
+    search_value = st.session_state.search_query.strip().lower()
+
+    if search_value:
+
+        st.markdown("### 🔍 Search Results")
+
+        found = False
+
+        for msg in st.session_state.messages:
+
+            if search_value in msg["content"].lower():
+
+                st.info(msg["content"])
+
+                found = True
+
+        if not found:
+            st.caption("কোনো মেসেজ পাওয়া যায়নি।")
+
+    else:
+
+        # CHAT HISTORY
+
+        for index, msg in enumerate(
+            st.session_state.messages
+        ):
+
+            role = msg["role"]
+
+            avatar = (
+                "👤"
+                if role == "user"
+                else "✨"
+            )
+
+            with st.chat_message(
+                role,
+                avatar=avatar
+            ):
+
+                st.markdown(msg["content"])
+
+                if msg.get("image"):
+
+                    st.image(
+                        io.BytesIO(msg["image"]["bytes"]),
+                        width=250
+                    )
+
+                if msg.get("audio"):
+
+                    st.audio(
+                        msg["audio"],
+                        format="audio/mpeg"
+                    )
+
+                # MESSAGE ACTIONS
+
+                if role == "assistant":
+
+                    c1, c2, c3, c4 = st.columns(4)
+
+                    with c1:
+
+                        if st.button(
+                            "📋",
+                            key=f"copy_{index}",
+                            help="Copy"
+                        ):
+
+                            copy_text(msg["content"])
+
+                            st.toast("কপি করা হয়েছে!")
+
+                    with c2:
+
+                        if st.button(
+                            "👍",
+                            key=f"like_{index}",
+                            help="ভালো লেগেছে"
+                        ):
+
+                            st.session_state.feedback[index] = "like"
+
+                            st.toast("ধন্যবাদ!")
+
+                    with c3:
+
+                        if st.button(
+                            "👎",
+                            key=f"dislike_{index}",
+                            help="ভালো লাগেনি"
+                        ):
+
+                            st.session_state.feedback[index] = "dislike"
+
+                            st.toast("আপনার মতামত গ্রহণ করা হয়েছে।")
+
+                    with c4:
+
+                        if index == len(st.session_state.messages) - 1:
+
+                            if st.button(
+                                "🔄",
+                                key=f"refresh_{index}",
+                                help="আবার উত্তর তৈরি করুন"
+                            ):
+
+                                st.session_state.regenerate = True
+
+                                st.rerun()
+
+
+# =====================================================
+# TOOLS PAGE
+# =====================================================
+
+if st.session_state.active_tab == "Tools":
+
+    st.markdown(
+        '<div class="section-title">🎨 AI Tools</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown("### 🖼️ AI Image Generator")
+
+    image_prompt = st.text_area(
+        "কী ধরনের ছবি তৈরি করতে চান লিখুন:",
+        placeholder="একটি বাস্তব মানুষের মতো সুন্দর ছবি তৈরি করো...",
+        height=110,
+        key="image_prompt"
+    )
+
+    if st.button(
+        "✨ ছবি তৈরি করুন",
+        use_container_width=True
+    ):
+
+        if not image_prompt.strip():
+
+            st.warning("আগে ছবির বর্ণনা লিখুন।")
+
+        else:
+
+            try:
+
+                image_url = (
+                    "https://generativelanguage.googleapis.com/"
+                    "v1beta/models/gemini-3.1-flash-image:generateContent?key="
+                    + st.secrets["GEMINI_API_KEY"]
+                )
+
+                image_response = requests.post(
+                    image_url,
+                    json={
+                        "contents": [{
+                            "parts": [{
+                                "text": (
+                                    "Generate a realistic high-quality image: "
+                                    + image_prompt
+                                )
+                            }]
+                        }],
+                        "generationConfig": {
+                            "responseModalities": ["TEXT", "IMAGE"]
+                        }
+                    },
+                    timeout=180
+                )
+
+                image_response.raise_for_status()
+
+                image_result = image_response.json()
+
+                image_found = False
+
+                for part in image_result[
+                    "candidates"
+                ][0]["content"]["parts"]:
+
+                    if "inlineData" in part:
+
+                        image_bytes = base64.b64decode(
+                            part["inlineData"]["data"]
+                        )
+
+                        st.session_state.generated_image = (
+                            image_bytes
+                        )
+
+                        image_found = True
+
+                if not image_found:
+
+                    st.warning(
+                        "ছবি তৈরি হয়নি। আবার চেষ্টা করুন।"
+                    )
+
+            except Exception as e:
+
+                st.error(
+                    f"ছবি তৈরি করতে সমস্যা হয়েছে: {e}"
+                )
+
+    # GENERATED IMAGE CARD
+
+    if st.session_state.generated_image:
+
+        st.markdown("""
+        <div class="image-card">
+            <div class="image-title">
+                ✨ আপনার তৈরি ছবি
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        image_bytes = st.session_state.generated_image
+
+        st.image(
+            io.Byt
