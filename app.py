@@ -923,5 +923,5 @@ if st.session_state.active_tab == "Tools":
 
         image_bytes = st.session_state.generated_image
 
-        st.image(
+        st.image
             io.Byt
