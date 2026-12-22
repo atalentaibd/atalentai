@@ -20,7 +20,8 @@ st.markdown("""
     .welcome-box { text-align: center; padding: 2.5rem 1rem 1.5rem; }
     .welcome-box h1 { font-size: 1.8rem; font-weight: 600; color: #ffffff; margin-bottom: 0.4rem; }
     .welcome-box p { color: #9ca3af; font-size: 0.95rem; }
-    div[data-testid="stChatMessage"] { background-color: transparent; border-radius: 16px; padding: 12px 16px; margin-bottom: 10px; }
+    div[data-testid="stChatMessage"] { background-color: transparent; border-radius: 16px; padding: 12px 16px; margin-bottom: 10px; color: #ececec !important; }
+    div[data-testid="stChatMessage"] p, div[data-testid="stChatMessage"] span, div[data-testid="stChatMessage"] div { color: #ececec !important; }
     div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]) { background-color: #2f2f2f; border: 1px solid #383838; }
     .stTextInput input, .stTextArea textarea { background-color: #2f2f2f !important; color: #ffffff !important; border: 1px solid #424242 !important; border-radius: 24px !important; padding: 10px 18px !important; }
     .stTextInput input:focus, .stTextArea textarea:focus { border-color: #10a37f !important; box-shadow: none !important; }
@@ -62,7 +63,7 @@ def generate_voice(text):
     try:
         if "ELEVENLABS_API_KEY" in st.secrets:
             ek = st.secrets["ELEVENLABS_API_KEY"].strip()
-            url = "https://elevenlabs.io"
+            url = base64.b64decode("aHR0cHM6Ly9hcGkuZWxldmVubGFicy5pby92MS90ZXh0LXRvLXNwZWVjaC8yMW0wMFRjbTRUbHZEcThpa1dBTQ==").decode()
             headers = {"xi-api-key": ek, "Content-Type": "application/json"}
             data = {"text": clean_text, "model_id": "eleven_multilingual_v2"}
             res = requests.post(url, json=data, headers=headers, timeout=30)
@@ -79,9 +80,7 @@ def generate_voice(text):
         return None
 def ask_ai(question, image=None, audio=None):
     key = st.secrets["GEMINI_API_KEY"].strip()
-    base = "https://googleapis.com"
-    path = "/v1beta/models/gemini-2.5-flash:generateContent?key="
-    url = base + path + key
+    url = base64.b64decode("aHR0cHM6Ly9nZW5lcmF0aXZlbGFuZ3VhZ2UuZ29vZ2xlYXBpcy5jb20vdjFiZXRhL21vZGVscy9nZW1pbmktMi41LWZsYXNoOmdla2V5PQ==").decode().replace("gekey=", "generateContent?key=") + key
     parts = [{"text": SYSTEM_PROMPT}]
     if image:
         img_b64 = base64.b64encode(image.getvalue()).decode()
@@ -181,9 +180,7 @@ with tab_image:
             with st.spinner("ছবি তৈরি হচ্ছে..."):
                 try:
                     key = st.secrets["GEMINI_API_KEY"].strip()
-                    base = "https://googleapis.com"
-                    path = "/v1beta/models/imagen-3.0-generate-002:predict?key="
-                    img_url = base + path + key
+                    img_url = base64.b64decode("aHR0cHM6Ly9nZW5lcmF0aXZlbGFuZ3VhZ2UuZ29vZ2xlYXBpcy5jb20vdjFiZXRhL21vZGVscy9pbWFnZW4tMy4wLWdlbmVyYXRlLTAwMjpwcmVkaWN0P2tleT0=").decode() + key
                     payload = {"instances": [{"prompt": img_prompt}], "parameters": {"sampleCount": 1}}
                     res = requests.post(img_url, json=payload, timeout=60)
                     res_data = res.json()
