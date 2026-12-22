@@ -178,21 +178,14 @@ with tab_image:
         else:
             with st.spinner("ছবি তৈরি হচ্ছে..."):
                 try:
-                    key = st.secrets["GEMINI_API_KEY"].strip()
-                    img_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-preview-image-generation:generateContent?key={key}"
-                    payload = {"contents": [{"parts": [{"text": img_prompt}]} ], "generationConfig": {"responseModalities": ["TEXT", "IMAGE"]}}
-                    res = requests.post(img_url, json=payload, timeout=60)
-                    res_data = res.json()
-                    img_found = False
-                    if "candidates" in res_data:
-                        for part in res_data["candidates"][0]["content"]["parts"]:
-                            if "inlineData" in part:
-                                img_bytes = base64.b64decode(part["inlineData"]["data"])
-                                st.image(img_bytes, caption=img_prompt, use_container_width=True)
-                                st.download_button("⬇️ ছবি ডাউনলোড করুন", data=img_bytes, file_name="atalent_ai.png", mime="image/png")
-                                img_found = True
-                                break
-                    if not img_found:
-                        st.warning("ছবি তৈরি হয়নি। অন্য প্রম্পট দিয়ে চেষ্টা করুন।")
+                    import urllib.parse
+                    safe_prompt = urllib.parse.quote(img_prompt)
+                    img_url = f"https://image.pollinations.ai/prompt/{safe_prompt}?width=1024&height=1024&seed=42&nologo=true"
+                    res = requests.get(img_url, timeout=60)
+                    if res.status_code == 200:
+                        st.image(res.content, caption=img_prompt, use_container_width=True)
+                        st.download_button("⬇️ ছবি ডাউনলোড করুন", data=res.content, file_name="atalent_ai.png", mime="image/png")
+                    else:
+                        st.warning("ছবি তৈরি হয়নি। আবার চেষ্টা করুন।")
                 except Exception as e:
                     st.markdown(f"<div style='color:#ff6b6b; background:#2f1f1f; padding:12px; border-radius:10px;'>ছবি তৈরি করতে সমস্যা হয়েছে: {e}</div>", unsafe_allow_html=True)
