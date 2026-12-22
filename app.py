@@ -79,7 +79,9 @@ def generate_voice(text):
         return None
 def ask_ai(question, image=None, audio=None):
     key = st.secrets["GEMINI_API_KEY"].strip()
-    url = f"https://googleapis.com{key}"
+    base = "https://googleapis.com"
+    path = "/v1beta/models/gemini-2.5-flash:generateContent?key="
+    url = base + path + key
     parts = [{"text": SYSTEM_PROMPT}]
     if image:
         img_b64 = base64.b64encode(image.getvalue()).decode()
@@ -179,7 +181,9 @@ with tab_image:
             with st.spinner("ছবি তৈরি হচ্ছে..."):
                 try:
                     key = st.secrets["GEMINI_API_KEY"].strip()
-                    img_url = f"https://googleapis.com{key}"
+                    base = "https://googleapis.com"
+                    path = "/v1beta/models/imagen-3.0-generate-002:predict?key="
+                    img_url = base + path + key
                     payload = {"instances": [{"prompt": img_prompt}], "parameters": {"sampleCount": 1}}
                     res = requests.post(img_url, json=payload, timeout=60)
                     res_data = res.json()
