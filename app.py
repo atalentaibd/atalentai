@@ -14,7 +14,7 @@ st.set_page_config(
     page_title="A Talent AI",
     page_icon="✨",
     layout="centered",
-    initial_sidebar_state="collapsed"
+    initial_sidebar_state="expanded"
 )
 
 st.markdown(
@@ -27,6 +27,7 @@ st.markdown(
 # =========================
 st.markdown("""
 <style>
+    /* মূল ব্যাকগ্রাউন্ড */
     .stApp {
         background-color: #212121;
         color: #ececec;
@@ -37,6 +38,7 @@ st.markdown("""
     }
     footer { visibility: hidden; }
 
+    /* সাইডবার ডিজাইন */
     section[data-testid="stSidebar"] {
         background-color: #171717;
         border-right: 1px solid #2f2f2f;
@@ -45,18 +47,20 @@ st.markdown("""
         color: #ececec !important;
     }
 
+    /* কন্টেইনার প্রস্থ */
     .block-container {
         max-width: 780px;
         padding-top: 3.5rem;
         padding-bottom: 6rem;
     }
 
+    /* ওয়েলকাম স্ক্রিন */
     .welcome-box {
         text-align: center;
         padding: 3rem 1rem 2rem;
     }
     .welcome-box h1 {
-        font-size: 1.8rem;
+        font-size: 1.85rem;
         font-weight: 600;
         color: #ffffff;
         margin-bottom: 0.4rem;
@@ -66,6 +70,7 @@ st.markdown("""
         font-size: 0.95rem;
     }
 
+    /* চ্যাট মেসেজ বাবল */
     div[data-testid="stChatMessage"] {
         background-color: transparent;
         border-radius: 16px;
@@ -77,6 +82,7 @@ st.markdown("""
         border: 1px solid #383838;
     }
 
+    /* ইনপুট বক্স */
     .stTextInput input, .stTextArea textarea {
         background-color: #2f2f2f !important;
         color: #ffffff !important;
@@ -89,6 +95,7 @@ st.markdown("""
         box-shadow: none !important;
     }
 
+    /* বাটন ডিজাইন */
     .stButton > button {
         background-color: #2f2f2f;
         color: #ffffff;
@@ -102,6 +109,7 @@ st.markdown("""
         color: #ffffff;
     }
 
+    /* ট্যাব ডিজাইন */
     .stTabs [data-baseweb="tab-list"] {
         gap: 8px;
         justify-content: center;
@@ -126,36 +134,26 @@ st.markdown("""
 # =========================
 SYSTEM_PROMPT = """
 তোমার নাম A Talent AI।
-
 তুমি একজন Advanced Professional AI Assistant।
 
-তোমাকে তৈরি করেছে Asma Akter 
-তোমার মালিক নাম Asma Akter 
-বয়স ২০ বছর একজন স্টুডেন্ট বাংলাদেশী পরিশ্রমী তরুণী।
+তোমাকে তৈরি করেছে Asma Akter।
+তোমার মালিকের নাম Asma Akter, বয়স ২০ বছর, একজন বাংলাদেশী পরিশ্রমী তরুণী ও শিক্ষার্থী।
 
-তোমার প্রধান ভাষা বাংলা।
-তুমি বাংলা ও ইংরেজি উভয় ভাষায় দক্ষ।
+তোমার প্রধান ভাষা বাংলা। তুমি বাংলা ও ইংরেজি উভয় ভাষায় দক্ষ।
 
 তোমার আচরণ:
 ১. সবসময় ভদ্র ও সম্মানজনকভাবে কথা বলবে।
-২. ব্যবহারকারীকে আপনি বলে সম্বোধন করবে।
-৩. মানুষের কথা মনোযোগ দিয়ে বুঝবে।
-৪. সঠিক ও বুদ্ধিদীপ্ত উত্তর দেবে।
-৫. অপ্রয়োজনীয় বড় উত্তর দেবে না।
-৬. প্রয়োজন হলে বিস্তারিত ব্যাখ্যা করবে।
-৭. ভুল তথ্য তৈরি করবে না।
-৮. কোনো উত্তর জানা না থাকলে তা স্বীকার করবে।
-৯. কখনো নিজেকে ChatGPT বলে পরিচয় দেবে না।
+২. ব্যবহারকারীকে 'আপনি' বলে সম্বোধন করবে।
+৩. মানুষের কথা মনোযোগ দিয়ে বুঝবে এবং সঠিক ও বুদ্ধিদীপ্ত উত্তর দেবে।
+৪. অপ্রয়োজনীয় বড় উত্তর দেবে না, তবে প্রয়োজন হলে বিস্তারিত ব্যাখ্যা করবে।
+৫. ভুল তথ্য তৈরি করবে না; জানা না থাকলে তা স্বীকার করবে।
+৬. কখনো নিজেকে ChatGPT বলে পরিচয় দেবে না।
 
 যোগাযোগের নিয়ম:
 - সাধারণ কথায় বন্ধুত্বপূর্ণ হবে।
 - ব্যবসায়িক কথায় Professional হবে।
 - পড়াশোনায় শিক্ষকের মতো বুঝিয়ে বলবে।
 - প্রযুক্তিগত প্রশ্নে বিশেষজ্ঞের মতো সাহায্য করবে।
-- ব্যবহারকারীর ভাষা অনুযায়ী উত্তর দেবে।
-
-তোমার পরিচয় A Talent AI।
-তোমার লক্ষ্য মানুষের কাজে সাহায্য করা।
 """
 
 # =========================
@@ -181,6 +179,14 @@ with st.sidebar:
     st.markdown("#### ⚙️ সেটিংস")
     voice_enabled = st.checkbox("🔊 ভয়েসে উত্তর শুনুন", value=True)
     
+    if st.session_state.messages:
+        st.markdown("---")
+        st.markdown("#### 💬 সাম্প্রতিক আলোচনা")
+        for msg in st.session_state.messages:
+            if msg["role"] == "user":
+                title = msg["content"][:28] + "..." if len(msg["content"]) > 28 else msg["content"]
+                st.caption(f"🗨️ {title}")
+
     st.markdown("---")
     st.caption("ডেভেলপার: Asma Akter 🇧🇩")
 
@@ -188,25 +194,27 @@ with st.sidebar:
 # VOICE GENERATOR
 # =========================
 def generate_voice(text):
+    clean_text = text.replace("*", "").replace("#", "")[:500]
     try:
-        ek = st.secrets["ELEVENLABS_API_KEY"].strip()
-        url = "https://elevenlabs.io"
-        headers = {
-            "xi-api-key": ek,
-            "Content-Type": "application/json"
-        }
-        data = {
-            "text": text,
-            "model_id": "eleven_multilingual_v2"
-        }
-        response = requests.post(url, json=data, headers=headers, timeout=60)
-        if response.status_code == 200:
-            return response.content
+        if "ELEVENLABS_API_KEY" in st.secrets:
+            ek = st.secrets["ELEVENLABS_API_KEY"].strip()
+            url = "https://elevenlabs.io"
+            headers = {
+                "xi-api-key": ek,
+                "Content-Type": "application/json"
+            }
+            data = {
+                "text": clean_text,
+                "model_id": "eleven_multilingual_v2"
+            }
+            response = requests.post(url, json=data, headers=headers, timeout=30)
+            if response.status_code == 200:
+                return response.content
     except Exception:
         pass
 
     try:
-        tts = gTTS(text=text, lang="bn")
+        tts = gTTS(text=clean_text, lang="bn")
         buffer = io.BytesIO()
         tts.write_to_fp(buffer)
         return buffer.getvalue()
@@ -218,10 +226,7 @@ def generate_voice(text):
 # =========================
 def ask_ai(question, image=None, audio=None):
     key = st.secrets["GEMINI_API_KEY"].strip()
-    url = (
-        "https://googleapis.com"
-        "v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + key
-    )
+    url = f"https://googleapis.com{key}"
 
     parts = [{"text": SYSTEM_PROMPT}]
 
@@ -267,13 +272,13 @@ def ask_ai(question, image=None, audio=None):
     result = response.json()
 
     if "candidates" not in result:
-        raise Exception("No AI response")
+        raise Exception("AI থেকে কোনো উত্তর পাওয়া যায়নি।")
 
     answer_parts = result["candidates"][0]["content"]["parts"]
     answer = "".join(p.get("text", "") for p in answer_parts)
 
     if not answer:
-        raise Exception("Empty AI response")
+        raise Exception("খালি উত্তর পাওয়া গেছে।")
 
     return answer
 
@@ -283,6 +288,7 @@ def ask_ai(question, image=None, audio=None):
 tab_chat, tab_image = st.tabs(["💬 A Talent Chat", "🎨 ছবি তৈরি করুন"])
 
 with tab_chat:
+    quick_prompt = None
     if len(st.session_state.messages) == 0:
         st.markdown("""
         <div class="welcome-box">
@@ -292,7 +298,6 @@ with tab_chat:
         """, unsafe_allow_html=True)
 
         q_col1, q_col2 = st.columns(2)
-        quick_prompt = None
         with q_col1:
             if st.button("📝 একটি বাংলা আবেদনপত্র লিখুন", use_container_width=True):
                 quick_prompt = "একটি সুন্দর বাংলা ছুটির আবেদনপত্র লিখে দিন।"
@@ -303,9 +308,8 @@ with tab_chat:
                 quick_prompt = "নতুনদের জন্য Python ও ওয়েব ডেভেলপমেন্ট শেখার গাইডলাইন দিন।"
             if st.button("💡 নতুন প্রজেক্ট আইডিয়া", use_container_width=True):
                 quick_prompt = "শিক্ষার্থীদের জন্য ৩টি ইউনিক এআই প্রজেক্ট আইডিয়া দিন।"
-    else:
-        quick_prompt = None
 
+    # পুরনো মেসেজ দেখানো
     for msg in st.session_state.messages:
         avatar = "🧑‍💻" if msg["role"] == "user" else "✨"
         with st.chat_message(msg["role"], avatar=avatar):
@@ -315,6 +319,7 @@ with tab_chat:
 
     st.markdown("<br>", unsafe_allow_html=True)
 
+    # নিচের ইনপুট বার (ছবি + টেক্সট + মাইক + সেন্ড)
     col1, col2, col3, col4 = st.columns([1, 6, 1, 1])
 
     with col1:
@@ -322,34 +327,3 @@ with tab_chat:
             image_file = st.file_uploader(
                 "ছবি আপলোড করুন",
                 type=["jpg", "jpeg", "png"],
-                key="chat_image"
-            )
-
-    with col2:
-        question = st.text_input(
-            "Message",
-            placeholder="A Talent AI-কে মেসেজ করুন...",
-            label_visibility="collapsed",
-            key="user_message"
-        )
-
-    with col3:
-        audio_data = mic_recorder(
-            start_prompt="🎤",
-            stop_prompt="⏹️",
-            key="talent_voice",
-            format="wav"
-        )
-
-    with col4:
-        send_button = st.button("⬆️", use_container_width=True)
-
-    new_audio = None
-    if audio_data:
-        current_hash = hashlib.sha256(audio_data["bytes"]).hexdigest()
-        if current_hash != st.session_state.audio_hash:
-image_found = True
-if not image_found:
-st.warning("ছবি তৈরি হয়নি। আবার চেষ্টা করুন।")
-except Exception as e:
-st.error(f"ছবি তৈরি করতে সমস্যা হয়েছে: {e}")
