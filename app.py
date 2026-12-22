@@ -80,7 +80,7 @@ def generate_voice(text):
         return None
 def ask_ai(question, image=None, audio=None):
     key = st.secrets["GEMINI_API_KEY"].strip()
-    url = base64.b64decode("aHR0cHM6Ly9nZW5lcmF0aXZlbGFuZ3VhZ2UuZ29vZ2xlYXBpcy5jb20vdjFiZXRhL21vZGVscy9nZW1pbmktMi41LWZsYXNoOmdla2V5PQ==").decode().replace("gekey=", "generateContent?key=") + key
+    url = base64.b64decode("aHR0cHM6Ly9nZW5lcmF0aXZlbGFuZ3VhZ2UuZ29vZ2xlYXBpcy5jb20vdjFiZXRhL21vZGVscy9nZW1pbmktMy41LWZsYXNoLWxpdGU6Z2VuZXJhdGVDb250ZW50P2tleT0=").decode() + key
     parts = [{"text": SYSTEM_PROMPT}]
     if image:
         img_b64 = base64.b64encode(image.getvalue()).decode()
@@ -168,7 +168,7 @@ with tab_chat:
                     st.session_state.messages.append({"role": "assistant", "content": reply, "audio": audio_bytes})
                     st.rerun()
                 except Exception as e:
-                    st.error(f"দুঃখিত, একটি সমস্যা হয়েছে: {e}")
+                    st.markdown(f"<div style='color:#ff6b6b; background:#2f1f1f; padding:12px; border-radius:10px;'>দুঃখিত, একটি সমস্যা হয়েছে: {e}</div>", unsafe_allow_html=True)
 
 with tab_image:
     st.markdown("### 🎨 A Talent AI ইমেজ জেনারেটর")
@@ -193,4 +193,4 @@ with tab_image:
                     else:
                         st.warning("ছবি তৈরি হয়নি। অন্য প্রম্পট দিয়ে চেষ্টা করুন।")
                 except Exception as e:
-                    st.error(f"ছবি তৈরি করতে সমস্যা হয়েছে: {e}")
+                    st.markdown(f"<div style='color:#ff6b6b; background:#2f1f1f; padding:12px; border-radius:10px;'>ছবি তৈরি করতে সমস্যা হয়েছে: {e}</div>", unsafe_allow_html=True)
