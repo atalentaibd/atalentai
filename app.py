@@ -7,29 +7,30 @@ from gtts import gTTS
 from streamlit_mic_recorder import mic_recorder
 
 st.set_page_config(page_title="A Talent AI", page_icon="✨", layout="centered", initial_sidebar_state="expanded")
+
 st.markdown('<meta name="google-site-verification" content="DR5F5qy1YGI2PCPru9P7LqLbMVrq-UTbdNFKIEyacXk" />', unsafe_allow_html=True)
 
 st.markdown("""
 <style>
-    .stApp { background-color: #212121; color: #ececec; }
-    header[data-testid="stHeader"] { background-color: #212121; border-bottom: 1px solid #2f2f2f; }
-    footer { visibility: hidden; }
-    section[data-testid="stSidebar"] { background-color: #171717; border-right: 1px solid #2f2f2f; }
-    section[data-testid="stSidebar"] * { color: #ececec !important; }
-    .block-container { max-width: 780px; padding-top: 3.5rem; padding-bottom: 6rem; }
-    .welcome-box { text-align: center; padding: 2.5rem 1rem 1.5rem; }
-    .welcome-box h1 { font-size: 1.8rem; font-weight: 600; color: #ffffff; margin-bottom: 0.4rem; }
-    .welcome-box p { color: #9ca3af; font-size: 0.95rem; }
-    div[data-testid="stChatMessage"] { background-color: transparent; border-radius: 16px; padding: 12px 16px; margin-bottom: 10px; color: #ececec !important; }
-    div[data-testid="stChatMessage"] p, div[data-testid="stChatMessage"] span, div[data-testid="stChatMessage"] div { color: #ececec !important; }
-    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]) { background-color: #2f2f2f; border: 1px solid #383838; }
-    .stTextInput input, .stTextArea textarea { background-color: #2f2f2f !important; color: #ffffff !important; border: 1px solid #424242 !important; border-radius: 24px !important; padding: 10px 18px !important; }
-    .stTextInput input:focus, .stTextArea textarea:focus { border-color: #10a37f !important; box-shadow: none !important; }
-    .stButton > button { background-color: #2f2f2f; color: #ffffff; border: 1px solid #424242; border-radius: 20px; transition: 0.2s; }
-    .stButton > button:hover { background-color: #3f3f3f; border-color: #10a37f; color: #ffffff; }
-    .stTabs [data-baseweb="tab-list"] { gap: 8px; justify-content: center; border-bottom: 1px solid #2f2f2f; padding-bottom: 6px; }
-    .stTabs [data-baseweb="tab"] { background-color: #2f2f2f; border-radius: 20px; color: #d1d5db; padding: 6px 18px; }
-    .stTabs [aria-selected="true"] { background-color: #10a37f !important; color: #ffffff !important; }
+.stApp { background-color: #212121; color: #ececec; }
+header[data-testid="stHeader"] { background-color: #212121; border-bottom: 1px solid #2f2f2f; }
+footer { visibility: hidden; }
+section[data-testid="stSidebar"] { background-color: #171717; border-right: 1px solid #2f2f2f; }
+section[data-testid="stSidebar"] * { color: #ececec !important; }
+.block-container { max-width: 780px; padding-top: 3.5rem; padding-bottom: 6rem; }
+.welcome-box { text-align: center; padding: 2.5rem 1rem 1.5rem; }
+.welcome-box h1 { font-size: 1.8rem; font-weight: 600; color: #ffffff; margin-bottom: 0.4rem; }
+.welcome-box p { color: #9ca3af; font-size: 0.95rem; }
+div[data-testid="stChatMessage"] { background-color: transparent; border-radius: 16px; padding: 12px 16px; margin-bottom: 10px; color: #ececec !important; }
+div[data-testid="stChatMessage"] p, div[data-testid="stChatMessage"] span, div[data-testid="stChatMessage"] div { color: #ececec !important; }
+div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]) { background-color: #2f2f2f; border: 1px solid #383838; }
+.stTextInput input, .stTextArea textarea { background-color: #2f2f2f !important; color: #ffffff !important; border: 1px solid #424242 !important; border-radius: 24px !important; padding: 10px 18px !important; }
+.stTextInput input:focus, .stTextArea textarea:focus { border-color: #10a37f !important; box-shadow: none !important; }
+.stButton > button { background-color: #2f2f2f; color: #ffffff; border: 1px solid #424242; border-radius: 20px; transition: 0.2s; }
+.stButton > button:hover { background-color: #3f3f3f; border-color: #10a37f; color: #ffffff; }
+.stTabs [data-baseweb="tab-list"] { gap: 8px; justify-content: center; border-bottom: 1px solid #2f2f2f; padding-bottom: 6px; }
+.stTabs [data-baseweb="tab"] { background-color: #2f2f2f; border-radius: 20px; color: #d1d5db; padding: 6px 18px; }
+.stTabs [aria-selected="true"] { background-color: #10a37f !important; color: #ffffff !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -63,7 +64,7 @@ def generate_voice(text):
     try:
         if "ELEVENLABS_API_KEY" in st.secrets:
             ek = st.secrets["ELEVENLABS_API_KEY"].strip()
-            url = base64.b64decode("aHR0cHM6Ly9hcGkuZWxldmVubGFicy5pby92MS90ZXh0LXRvLXNwZWVjaC8yMW0wMFRjbTRUbHZEcThpa1dBTQ==").decode()
+            url = "https://api.elevenlabs.io/v1/text-to-speech/21m00Tcm4TlvDq8ikWAM"
             headers = {"xi-api-key": ek, "Content-Type": "application/json"}
             data = {"text": clean_text, "model_id": "eleven_multilingual_v2"}
             res = requests.post(url, json=data, headers=headers, timeout=30)
@@ -78,9 +79,10 @@ def generate_voice(text):
         return buf.getvalue()
     except Exception:
         return None
+
 def ask_ai(question, image=None, audio=None):
     key = st.secrets["GEMINI_API_KEY"].strip()
-    url = base64.b64decode("aHR0cHM6Ly9nZW5lcmF0aXZlbGFuZ3VhZ2UuZ29vZ2xlYXBpcy5jb20vdjFiZXRhL21vZGVscy9nZW1pbmktMy41LWZsYXNoLWxpdGU6Z2VuZXJhdGVDb250ZW50P2tleT0=").decode() + key
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={key}"
     parts = [{"text": SYSTEM_PROMPT}]
     if image:
         img_b64 = base64.b64encode(image.getvalue()).decode()
@@ -94,10 +96,8 @@ def ask_ai(question, image=None, audio=None):
         parts.append({"text": "ছবিটি বিশ্লেষণ করে বুঝিয়ে বলুন।"})
     elif audio:
         parts.append({"text": "অডিওটি শুনে ব্যবহারকারীর প্রশ্নের উত্তর দিন।"})
-
     contents = [{"role": ("user" if m["role"] == "user" else "model"), "parts": [{"text": m["content"]}]} for m in st.session_state.messages]
     contents.append({"role": "user", "parts": parts})
-
     res = requests.post(url, json={"contents": contents}, timeout=60)
     res.raise_for_status()
     result = res.json()
@@ -156,7 +156,6 @@ with tab_chat:
             st.markdown(user_display)
             if image_file:
                 st.image(image_file, width=250)
-
         with st.chat_message("assistant", avatar="✨"):
             with st.spinner("A Talent AI চিন্তা করছে..."):
                 try:
@@ -180,17 +179,20 @@ with tab_image:
             with st.spinner("ছবি তৈরি হচ্ছে..."):
                 try:
                     key = st.secrets["GEMINI_API_KEY"].strip()
-                    img_url = base64.b64decode("aHR0cHM6Ly9nZW5lcmF0aXZlbGFuZ3VhZ2UuZ29vZ2xlYXBpcy5jb20vdjFiZXRhL21vZGVscy9pbWFnZW4tMy4wLWdlbmVyYXRlLTAwMjpwcmVkaWN0P2tleT0=").decode() + key
-                    payload = {"instances": [{"prompt": img_prompt}], "parameters": {"sampleCount": 1}}
+                    img_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-preview-image-generation:generateContent?key={key}"
+                    payload = {"contents": [{"parts": [{"text": img_prompt}]} ], "generationConfig": {"responseModalities": ["TEXT", "IMAGE"]}}
                     res = requests.post(img_url, json=payload, timeout=60)
                     res_data = res.json()
-                    if "predictions" in res_data and len(res_data["predictions"]) > 0:
-                        b64_img = res_data["predictions"][0].get("bytesBase64Encoded")
-                        if b64_img:
-                            img_bytes = base64.b64decode(b64_img)
-                            st.image(img_bytes, caption=img_prompt, use_container_width=True)
-                            st.download_button("⬇️ ছবি ডাউনলোড করুন", data=img_bytes, file_name="atalent_ai.png", mime="image/png")
-                    else:
+                    img_found = False
+                    if "candidates" in res_data:
+                        for part in res_data["candidates"][0]["content"]["parts"]:
+                            if "inlineData" in part:
+                                img_bytes = base64.b64decode(part["inlineData"]["data"])
+                                st.image(img_bytes, caption=img_prompt, use_container_width=True)
+                                st.download_button("⬇️ ছবি ডাউনলোড করুন", data=img_bytes, file_name="atalent_ai.png", mime="image/png")
+                                img_found = True
+                                break
+                    if not img_found:
                         st.warning("ছবি তৈরি হয়নি। অন্য প্রম্পট দিয়ে চেষ্টা করুন।")
                 except Exception as e:
                     st.markdown(f"<div style='color:#ff6b6b; background:#2f1f1f; padding:12px; border-radius:10px;'>ছবি তৈরি করতে সমস্যা হয়েছে: {e}</div>", unsafe_allow_html=True)
