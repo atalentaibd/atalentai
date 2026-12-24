@@ -82,7 +82,7 @@ def generate_voice(text):
 
 def ask_ai(question, image=None, audio=None):
     key = st.secrets["GEMINI_API_KEY"].strip()
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={key}"
+    url ="https://generativelanguage.googleapis.com/v1beta/interactions"
     parts = [{"text": SYSTEM_PROMPT}]
     if image:
         img_b64 = base64.b64encode(image.getvalue()).decode()
